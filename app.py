@@ -1,16 +1,12 @@
 from datetime import datetime
 import pandas as pd
+import requests
 import streamlit as st
-from streamlit_gsheets import GSheetsConnection
 
 st.set_page_config(page_title="Registro de Cervezas", page_icon="🍺")
 st.title("🍺 Registro de Cervezas")
 
-# Conexión con Google Sheets
-conn = st.connection("gsheets", type=GSheetsConnection)
-
-# Leer datos existentes (ttl=0 evita que guarde caché antigua)
-df_existente = conn.read(ttl=0)
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby2K3W6uVtUQAOwY8muwItOihvR4DlaEtyd-6scgL-bMDd-ahNdD101WUbCXCJzjCKp/exec"
 
 with st.form("registro_form", clear_on_submit=True):
   formato = st.selectbox(
@@ -22,18 +18,24 @@ with st.form("registro_form", clear_on_submit=True):
   enviado = st.form_submit_button("Guardar cerveza")
 
   if enviado:
-    nuevo_registro = pd.DataFrame([{
+    datos = {
         "fecha_hora": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "formato": formato,
         "estilo": estilo,
         "notas": notas,
-    }])
-    df_actualizado = pd.concat(
-        [df_existente, nuevo_registro], ignore_index=True
-    )
-    conn.update(data=df_actualizado)
-    st.success("¡Cerveza registrada!")
-    st.rerun()
+    }
+    respuesta = requests.post(WEBHOOK_URL, json=datos)
+    if respuesta.status_code == 200:
+      st.success("¡Cerveza registrada!")
+    else:
+      st.error("Error al guardar.")
 
-st.subheader("Últimos registros")
-st.dataframe(df_existente.tail(5), use_container_width=True)
+# Mostrar últimos registros
+try:
+  filas = requests.get(WEBHOOK_URL).json()
+  if len(filas) > 1:
+    df = pd.DataFrame(filas[1:], columns=filas[0])
+    st.subheader("Últimos registros")
+    st.dataframe(df.tail(5), use_container_width=True)
+except Exception:
+  pass
