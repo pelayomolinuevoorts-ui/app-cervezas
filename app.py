@@ -6,23 +6,48 @@ import streamlit as st
 st.set_page_config(page_title="Registro de Cervezas", page_icon="🍺")
 st.title("🍺 Registro de Cervezas")
 
-WEBHOOK_URL = "https://script.google.com/macros/s/AKfycby2K3W6uVtUQAOwY8muwItOihvR4DlaEtyd-6scgL-bMDd-ahNdD101WUbCXCJzjCKp/exec"
+WEBHOOK_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT"
+
+# Lo ponemos fuera del form para que el selector de personas aparezca al instante al elegir Litrona
+formato = st.selectbox(
+    "Formato",
+    [
+        "Quinto / Botellín (200ml)",
+        "Caña (200ml)",
+        "Tercio (330ml)",
+        "Pinta (500ml)",
+        "Lata (330ml)",
+        "Litrona (1000ml)",
+    ],
+)
+
+personas_litrona = 1
+if formato == "Litrona (1000ml)":
+  personas_litrona = st.number_input(
+      "¿Entre cuántos compartís la litrona? (1 = entera para ti)",
+      min_value=1,
+      max_value=10,
+      value=1,
+      step=1,
+  )
 
 with st.form("registro_form", clear_on_submit=True):
-  formato = st.selectbox(
-      "Formato",
-      ["Caña (200ml)", "Tercio / Botellín (330ml)", "Pinta (500ml)", "Lata"],
-  )
   estilo = st.text_input("Estilo o marca (opcional)", placeholder="Ej. IPA, Lager")
   notas = st.text_input("Contexto / Lugar (opcional)")
   enviado = st.form_submit_button("Guardar cerveza")
 
   if enviado:
+    # Si es litrona compartida, añadimos el dato en las notas para no romper las columnas del Sheet
+    nota_final = notas
+    if formato == "Litrona (1000ml)" and personas_litrona > 1:
+      info_compartida = f"Entre {personas_litrona}"
+      nota_final = f"{info_compartida} - {notas}" if notas else info_compartida
+
     datos = {
         "fecha_hora": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "formato": formato,
         "estilo": estilo,
-        "notas": notas,
+        "notas": nota_final,
     }
     respuesta = requests.post(WEBHOOK_URL, json=datos)
     if respuesta.status_code == 200:
