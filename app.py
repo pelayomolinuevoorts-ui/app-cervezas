@@ -6,7 +6,7 @@ import streamlit as st
 st.set_page_config(page_title="Registro de Cervezas", page_icon="🍺")
 st.title("🍺 Registro de Cervezas")
 
-WEBHOOK_URL = "PEGA_AQUI_TU_URL_DE_APPS_SCRIPT"
+WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbyXSoMLrGTNAGZyErgM4WAB9NSbB14L5oG7xQkZkR9a6K97PA9IwcomWUx9_WMhGFyd/exec"
 
 # Lo ponemos fuera del form para que el selector de personas aparezca al instante al elegir Litrona
 formato = st.selectbox(
