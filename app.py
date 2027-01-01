@@ -49,7 +49,7 @@ with st.form("registro_form", clear_on_submit=True):
         "estilo": estilo,
         "notas": nota_final,
     }
-    respuesta = requests.post(WEBHOOK_URL, json=datos)
+    respuesta = requests.post(WEBHOOK_URL, json=datos, timeout=10)
     if respuesta.status_code == 200:
       st.success("¡Cerveza registrada!")
     else:
@@ -57,7 +57,7 @@ with st.form("registro_form", clear_on_submit=True):
 
 # Mostrar últimos registros
 try:
-  filas = requests.get(WEBHOOK_URL).json()
+  filas = requests.get(WEBHOOK_URL, timeout=5).json()
   if len(filas) > 1:
     df = pd.DataFrame(filas[1:], columns=filas[0])
     st.subheader("Últimos registros")
